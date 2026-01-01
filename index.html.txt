@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Analyse Pro Bet - Expert en Paris Sportifs</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚽ 🏀 🎾 Analyse Pro Bet</h1>
+        <p>Expert en paris sportifs (football uniquement côté API pour l’instant)</p>
+        <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab('analyse', event)">🔍 Analyse Simple</button>
+            <button class="tab-btn" onclick="switchTab('accumulator', event)">🎲 Accumulateur</button>
+        </div>
+    </div>
+
+    <!-- ANALYSE SIMPLE -->
+    <div id="analyse" class="tab-content active">
+        <div class="analyse-layout">
+            <div class="form-section">
+                <h2>Paramètres d'Analyse</h2>
+                <form id="analysisForm">
+                    <div class="form-group">
+                        <label for="sport">Sport *</label>
+                        <select id="sport" required>
+                            <option value="">-- Sélectionner --</option>
+                            <option value="football">⚽ Football</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="competition">Compétition (ID API-Football) *</label>
+                        <select id="competition" required>
+                            <option value="">-- Sélectionner --</option>
+                            <option value="61">Ligue 1</option>
+                            <option value="39">Premier League</option>
+                            <option value="140">La Liga</option>
+                            <option value="135">Serie A</option>
+                            <option value="78">Bundesliga</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="team1">Équipe 1 *</label>
+                            <input type="text" id="team1" placeholder="PSG" required>
+                        </div>
+                        <div class="vs-text">VS</div>
+                        <div class="form-group">
+                            <label for="team2">Équipe 2 *</label>
+                            <input type="text" id="team2" placeholder="Lyon" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-analyze">🔍 ANALYSER LE MATCH</button>
+                </form>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="loading" id="loadingAnalyse">
+                    <div class="spinner"></div>
+                    <p>Analyse en cours... (API + IA)</p>
+                </div>
+                <div id="analysisContent" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACCUMULATEUR -->
+    <div id="accumulator" class="tab-content">
+        <h2 style="color: var(--primary); text-align: center; margin-bottom: 20px;">🎲 Accumulateur basé sur données réelles</h2>
+        <div class="accumulator-layout">
+            <div class="accumulator-params">
+                <h3>Configuration</h3>
+                <div class="form-group">
+                    <label for="accCompetition">Compétition (ID API-Football) *</label>
+                    <select id="accCompetition" required>
+                        <option value="">-- Sélectionner --</option>
+                        <option value="61">Ligue 1</option>
+                        <option value="39">Premier League</option>
+                        <option value="140">La Liga</option>
+                        <option value="135">Serie A</option>
+                        <option value="78">Bundesliga</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="accDate">Date (YYYY-MM-DD) *</label>
+                    <input type="date" id="accDate">
+                </div>
+                <div class="form-group">
+                    <label for="numMatches">Nombre de matchs (2-10) *</label>
+                    <input type="number" id="numMatches" min="2" max="10" value="3">
+                </div>
+                <button class="btn-analyze" onclick="loadAccumulatorMatches()">📥 CHARGER LES MATCHS</button>
+                <button class="btn-analyze btn-acc-generate" onclick="calculateAccumulator()">⚡ GÉNÉRER ACCUMULATEUR</button>
+            </div>
+
+            <div class="accumulator-matches">
+                <h3 style="color: var(--primary); margin-bottom: 10px;">📋 Matchs Disponibles</h3>
+                <div id="accumulatorMatchesList">
+                    <p style="color:#999;text-align:center;padding:20px;">Sélectionnez une compétition et une date, puis cliquez sur “CHARGER LES MATCHS”.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="accumulatorResults" class="accumulator-results" style="display:none;margin-top:20px;">
+            <h2 style="color: var(--primary); margin-bottom: 10px;">📊 Résultat Accumulateur</h2>
+            <div class="acc-stats">
+                <div class="acc-stat">
+                    <div class="acc-stat-label">Matchs</div>
+                    <div class="acc-stat-value" id="accNumMatches">0</div>
+                </div>
+                <div class="acc-stat">
+                    <div class="acc-stat-label">Cote Totale</div>
+                    <div class="acc-stat-value" id="accTotalCote">0.00x</div>
+                </div>
+                <div class="acc-stat">
+                    <div class="acc-stat-label">Probabilité (approx.)</div>
+                    <div class="acc-stat-value" id="accProbability">0%</div>
+                </div>
+                <div class="acc-stat">
+                    <div class="acc-stat-label">Gain potentiel (mise 10€)</div>
+                    <div class="acc-stat-value" id="accStake">0€</div>
+                </div>
+            </div>
+
+            <div id="bestPicksSection" style="display:none;">
+                <div class="best-picks">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">🏆 Meilleurs pronostics recommandés</h4>
+                    <div id="bestPicksList"></div>
+                </div>
+            </div>
+
+            <div style="background: var(--light); padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                <h4 style="color: var(--primary); margin-bottom: 8px;">📋 Matchs sélectionnés</h4>
+                <div id="accumulatorSelectedMatches"></div>
+            </div>
+
+            <div id="accumulatorAnalysis"></div>
+
+            <div class="disclaimer">
+                <strong>⚠️ Gestion du risque:</strong><br>
+                • Accumulateurs = risque très élevé, surtout 4+ matchs.<br>
+                • 0.5% de bankroll si 5+ matchs, 1–1.5% si 3–4, 2% max si 2–3 matchs.<br>
+                • Ne parie jamais de l’argent que tu ne peux pas te permettre de perdre.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
